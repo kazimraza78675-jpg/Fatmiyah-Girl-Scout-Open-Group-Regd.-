@@ -13,6 +13,7 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: 'diniyiat', label: 'Diniyiat Classes' },
   { id: 'qirat', label: 'Qirat & Manqabat' },
   { id: 'result', label: 'Result' },
+  { id: 'form', label: 'Student Form' },
 ];
 
 export function Header({ activePage, onNavigate, onOpenDataDrawer }: HeaderProps) {
@@ -30,15 +31,15 @@ export function Header({ activePage, onNavigate, onOpenDataDrawer }: HeaderProps
         <button
           type="button"
           onClick={() => handleSelect('home')}
-          className="font-display text-base sm:text-lg xl:text-xl font-semibold tracking-tight text-[#F5F1E8] hover:text-[#D5B16C] transition-colors whitespace-nowrap truncate max-w-[78vw] sm:max-w-none shrink-0 cursor-pointer text-left"
+          className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#F5F1E8] hover:text-[#D5B16C] transition-colors whitespace-nowrap truncate max-w-[76vw] sm:max-w-none shrink-0 cursor-pointer text-left"
         >
           Fatmiyah Girl Scout (Open) Group (Regd.)
         </button>
 
-        {/* Zone 2: 4 concise single-line navigation links */}
+        {/* Zone 2: 5 concise single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium shrink-0"
+          className="hidden xl:flex items-center gap-6 text-sm font-medium shrink-0"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activePage === item.id;
@@ -78,7 +79,7 @@ export function Header({ activePage, onNavigate, onOpenDataDrawer }: HeaderProps
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 text-[#F5F1E8] hover:text-[#D5B16C] rounded-md border border-[#F5F1E8]/20 transition-colors cursor-pointer"
+            className="xl:hidden inline-flex items-center justify-center w-10 h-10 text-[#F5F1E8] hover:text-[#D5B16C] rounded-md border border-[#F5F1E8]/20 transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -87,7 +88,7 @@ export function Header({ activePage, onNavigate, onOpenDataDrawer }: HeaderProps
 
       {/* Mobile navigation dropdown */}
       {mobileOpen ? (
-        <div className="lg:hidden border-t border-[#F5F1E8]/15 bg-[#041E14]">
+        <div className="xl:hidden border-t border-[#F5F1E8]/15 bg-[#041E14]">
           <nav aria-label="Mobile navigation" className="px-5 py-3 flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = activePage === item.id;

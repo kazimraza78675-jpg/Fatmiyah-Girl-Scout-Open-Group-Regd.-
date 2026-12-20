@@ -1,7 +1,12 @@
 import { useRef, useState } from 'react';
 import { Download, FileSpreadsheet, Trash2, Upload, X } from 'lucide-react';
 import type { AppDataState } from '../types';
-import { exportJsonBackup, exportResultsCsv, parseBackupData } from '../store';
+import {
+  exportJsonBackup,
+  exportRegistrationsCsv,
+  exportResultsCsv,
+  parseBackupData,
+} from '../store';
 
 interface DataDrawerProps {
   open: boolean;
@@ -45,7 +50,11 @@ export function DataDrawer({
   };
 
   const totalRecords =
-    data.classes.length + data.recitations.length + data.results.length + data.notices.length;
+    data.classes.length +
+    data.recitations.length +
+    data.results.length +
+    data.notices.length +
+    data.registrations.length;
 
   return (
     <div
@@ -97,6 +106,10 @@ export function DataDrawer({
               <dt className="text-[#98B0A1]">Published Notices</dt>
               <dd className="font-mono-tabular text-[#F5F1E8]">{data.notices.length}</dd>
             </div>
+            <div className="py-3 flex items-center justify-between">
+              <dt className="text-[#98B0A1]">Student Form Submissions</dt>
+              <dd className="font-mono-tabular text-[#F5F1E8]">{data.registrations.length}</dd>
+            </div>
           </dl>
 
           {feedback ? (
@@ -141,6 +154,24 @@ export function DataDrawer({
               className="w-full flex items-center justify-between px-4 py-3 rounded-md bg-[#073121] border border-[#F5F1E8]/20 text-[#F5F1E8] hover:bg-[#135138] text-sm font-medium transition-colors cursor-pointer"
             >
               <span>Export Results (CSV)</span>
+              <FileSpreadsheet className="w-4 h-4 text-[#D5B16C]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                exportRegistrationsCsv(data.registrations);
+                setFeedback({
+                  kind: 'success',
+                  text:
+                    data.registrations.length > 0
+                      ? 'Student submissions CSV downloaded.'
+                      : 'Empty submissions CSV template downloaded.',
+                });
+              }}
+              className="w-full flex items-center justify-between px-4 py-3 rounded-md bg-[#073121] border border-[#F5F1E8]/20 text-[#F5F1E8] hover:bg-[#135138] text-sm font-medium transition-colors cursor-pointer"
+            >
+              <span>Export Student Submissions (CSV)</span>
               <FileSpreadsheet className="w-4 h-4 text-[#D5B16C]" />
             </button>
 

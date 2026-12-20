@@ -125,8 +125,16 @@ export function HomePage({
 
             <button
               type="button"
-              onClick={() => onNavigate('diniyiat')}
+              onClick={() => onNavigate('form')}
               className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-[#F5F1E8] bg-[#0C3F2B] hover:bg-[#135138] border border-[#F5F1E8]/20 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Student Form</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('diniyiat')}
+              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-[#D6DFD8] hover:text-[#D5B16C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Diniyiat Classes</span>
             </button>

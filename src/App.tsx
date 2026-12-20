@@ -6,6 +6,7 @@ import type {
   NoticeItem,
   PageId,
   QiratManqabatEntry,
+  StudentRegistration,
   StudentResult,
 } from './types';
 import { EMPTY_DATA_STATE, EMPTY_GROUP_INFO, loadAppData, saveAppData } from './store';
@@ -14,6 +15,7 @@ import { HomePage } from './components/HomePage';
 import { DiniyiatPage } from './components/DiniyiatPage';
 import { QiratPage } from './components/QiratPage';
 import { ResultPage } from './components/ResultPage';
+import { StudentFormPage } from './components/StudentFormPage';
 import { DataDrawer } from './components/DataDrawer';
 
 function readInitialPage(): PageId {
@@ -21,6 +23,7 @@ function readInitialPage(): PageId {
   if (hash === 'diniyiat' || hash === 'diniyiat-classes') return 'diniyiat';
   if (hash === 'qirat' || hash === 'qirat-manqabat') return 'qirat';
   if (hash === 'result' || hash === 'results') return 'result';
+  if (hash === 'form' || hash === 'student-form') return 'form';
   return 'home';
 }
 
@@ -89,6 +92,21 @@ export default function App() {
     setData((prev) => ({ ...prev, groupInfo: info }));
   };
 
+  const handleAddRegistration = (reg: StudentRegistration) => {
+    setData((prev) => ({ ...prev, registrations: [reg, ...prev.registrations] }));
+  };
+
+  const handleDeleteRegistration = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      registrations: prev.registrations.filter((r) => r.id !== id),
+    }));
+  };
+
+  const handleSaveGoogleFormUrl = (url: string) => {
+    setData((prev) => ({ ...prev, googleFormUrl: url }));
+  };
+
   const handleClearAll = () => {
     setData({ ...EMPTY_DATA_STATE, groupInfo: { ...EMPTY_GROUP_INFO } });
   };
@@ -142,6 +160,16 @@ export default function App() {
             onDeleteResult={handleDeleteResult}
           />
         ) : null}
+
+        {activePage === 'form' ? (
+          <StudentFormPage
+            googleFormUrl={data.googleFormUrl}
+            registrations={data.registrations}
+            onSaveGoogleFormUrl={handleSaveGoogleFormUrl}
+            onAddRegistration={handleAddRegistration}
+            onDeleteRegistration={handleDeleteRegistration}
+          />
+        ) : null}
       </main>
 
       <footer className="no-print border-t border-[#F5F1E8]/15 bg-[#041E14]/60 mt-12">
@@ -183,6 +211,13 @@ export default function App() {
               className="hover:text-[#D5B16C] transition-colors cursor-pointer"
             >
               Result
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('form')}
+              className="hover:text-[#D5B16C] transition-colors cursor-pointer"
+            >
+              Student Form
             </button>
           </div>
         </div>

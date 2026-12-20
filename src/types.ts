@@ -1,4 +1,4 @@
-export type PageId = 'home' | 'diniyiat' | 'qirat' | 'result';
+export type PageId = 'home' | 'diniyiat' | 'qirat' | 'result' | 'form';
 
 export type ClassLevel = 'Beginner' | 'Intermediate' | 'Senior' | 'Open';
 
@@ -59,6 +59,23 @@ export interface NoticeItem {
   createdAt: string;
 }
 
+export interface StudentRegistration {
+  id: string;
+  studentName: string;
+  fatherOrGuardianName: string;
+  dateOfBirth: string;
+  level: ClassLevel;
+  programs: string[];
+  rollNo: string;
+  contactPhone: string;
+  email: string;
+  address: string;
+  school: string;
+  emergencyContact: string;
+  notes: string;
+  submittedAt: string;
+}
+
 export interface GroupInfo {
   registrationNumber: string;
   meetingLocation: string;
@@ -73,5 +90,7 @@ export interface AppDataState {
   recitations: QiratManqabatEntry[];
   results: StudentResult[];
   notices: NoticeItem[];
+  registrations: StudentRegistration[];
+  googleFormUrl: string;
   groupInfo: GroupInfo;
 }

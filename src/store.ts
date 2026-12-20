@@ -6,11 +6,23 @@ import type {
   NoticeItem,
   QiratManqabatEntry,
   RecitationCategory,
+  StudentRegistration,
   StudentResult,
   SubjectMark,
 } from './types';
 
 export const STORAGE_KEY = 'fatmiyah_girl_scout_data_v1';
+
+export const DEFAULT_GOOGLE_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSdSJ_B0bnnG34GqHdSCaxJqBsGFhcKHrZjdcvhk5JLhLesaAg/viewform';
+
+export const STUDENT_PROGRAM_OPTIONS = [
+  'Diniyiat Classes',
+  'Qirat',
+  'Manqabat',
+  'Naat / Hamd',
+  'Girl Scout Activities',
+] as const;
 
 export const EMPTY_GROUP_INFO: GroupInfo = {
   registrationNumber: '',
@@ -26,6 +38,8 @@ export const EMPTY_DATA_STATE: AppDataState = {
   recitations: [],
   results: [],
   notices: [],
+  registrations: [],
+  googleFormUrl: DEFAULT_GOOGLE_FORM_URL,
   groupInfo: EMPTY_GROUP_INFO,
 };
 
@@ -243,16 +257,73 @@ function sanitizeGroupInfo(raw: unknown): GroupInfo {
   };
 }
 
+function sanitizeRegistrations(raw: unknown): StudentRegistration[] {
+  if (!Array.isArray(raw)) return [];
+  const validLevels = new Set<string>(CLASS_LEVELS);
+  const out: StudentRegistration[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    const studentName = asString(rec.studentName, 140);
+    const fatherOrGuardianName = asString(rec.fatherOrGuardianName, 140);
+    const contactPhone = asString(rec.contactPhone, 60);
+    if (!studentName || !fatherOrGuardianName || !contactPhone) continue;
+    const lvl = asString(rec.level, 30);
+    const programs = Array.isArray(rec.programs)
+      ? rec.programs
+          .map((p) => asString(p, 80))
+          .filter((p) => p.length > 0)
+          .slice(0, 10)
+      : [];
+    out.push({
+      id: asString(rec.id, 80) || createId(),
+      studentName,
+      fatherOrGuardianName,
+      dateOfBirth: asString(rec.dateOfBirth, 20),
+      level: (validLevels.has(lvl) ? lvl : 'Open') as ClassLevel,
+      programs,
+      rollNo: asString(rec.rollNo, 60),
+      contactPhone,
+      email: asString(rec.email, 140),
+      address: asString(rec.address, 300),
+      school: asString(rec.school, 160),
+      emergencyContact: asString(rec.emergencyContact, 120),
+      notes: asString(rec.notes, 800),
+      submittedAt: asString(rec.submittedAt, 40) || new Date().toISOString(),
+    });
+  }
+  return out;
+}
+
+export function getEmbeddableGoogleFormUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || !isSafeUrl(trimmed)) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.hostname.endsWith('docs.google.com') && parsed.pathname.includes('/forms/')) {
+      parsed.searchParams.set('embedded', 'true');
+    }
+    return parsed.toString();
+  } catch {
+    return trimmed;
+  }
+}
+
 export function parseBackupData(raw: unknown): AppDataState {
   if (!raw || typeof raw !== 'object') {
     throw new Error('Backup file does not contain valid records.');
   }
   const obj = raw as Record<string, unknown>;
+  const rawFormUrl = asString(obj.googleFormUrl, 600);
+  const googleFormUrl =
+    rawFormUrl && isSafeUrl(rawFormUrl) ? rawFormUrl : DEFAULT_GOOGLE_FORM_URL;
   return {
     classes: sanitizeClasses(obj.classes),
     recitations: sanitizeRecitations(obj.recitations),
     results: sanitizeResults(obj.results),
     notices: sanitizeNotices(obj.notices),
+    registrations: sanitizeRegistrations(obj.registrations),
+    googleFormUrl,
     groupInfo: sanitizeGroupInfo(obj.groupInfo),
   };
 }
@@ -326,6 +397,63 @@ export function exportResultsCsv(results: StudentResult[]): void {
   const link = document.createElement('a');
   link.href = url;
   link.download = `fatmiyah-girl-scout-results-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+export function exportRegistrationsCsv(registrations: StudentRegistration[]): void {
+  const headers = [
+    'Submitted At',
+    'Student Name',
+    'Father / Guardian',
+    'Date of Birth',
+    'Level / Group',
+    'Programs',
+    'Roll No',
+    'Contact Phone',
+    'Email',
+    'School / Institution',
+    'Address',
+    'Emergency Contact',
+    'Notes',
+  ];
+
+  const escapeCell = (value: string | number): string => {
+    const str = String(value);
+    if (/[",\n\r]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const rows = registrations.map((r) =>
+    [
+      r.submittedAt.slice(0, 10),
+      r.studentName,
+      r.fatherOrGuardianName,
+      r.dateOfBirth,
+      r.level,
+      r.programs.join('; '),
+      r.rollNo,
+      r.contactPhone,
+      r.email,
+      r.school,
+      r.address,
+      r.emergencyContact,
+      r.notes,
+    ]
+      .map(escapeCell)
+      .join(',')
+  );
+
+  const csv = [headers.map(escapeCell).join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `fatmiyah-girl-scout-students-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
